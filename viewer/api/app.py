@@ -12,6 +12,7 @@ from viewer.api.frontend import install_frontend_routes
 from viewer.api.routes import (
     collections_router,
     files_router,
+    mobile_router,
     records_router,
     runs_router,
     status_router,
@@ -58,6 +59,7 @@ def create_app(*, repo_root: Path | None = None) -> FastAPI:
     app.include_router(collections_router)
     app.include_router(records_router)
     app.include_router(runs_router)
+    app.include_router(mobile_router)
     app.include_router(files_router)
     install_frontend_routes(app)
     return app

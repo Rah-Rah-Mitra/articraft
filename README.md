@@ -74,6 +74,8 @@ just viewer
 
 The viewer can browse/search the dataset from `data/records_index.jsonl` before record payloads are hydrated. When you select an unhydrated record, use the "Hydrate record" action before opening source files, traces, or rendered assets.
 
+For desktop viewer, mobile `/scene`, and AR/Quick Look details, see [Viewer README](viewer/README.md).
+
 ### 6. Edit an Existing Asset
 Fork an existing record when you want to modify it:
 ```bash

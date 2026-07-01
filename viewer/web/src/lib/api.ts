@@ -6,6 +6,9 @@ import type {
   DeleteStagingResult,
   DeleteRecordResult,
   HydrateRecordResult,
+  MobileAssetManifest,
+  MobileSceneConfig,
+  MobileSceneListResponse,
   OpenRecordFolderResult,
   OpenStagingFolderResult,
   RecordHistory,
@@ -131,6 +134,20 @@ export async function fetchDashboard(
 
 export async function fetchCategories(): Promise<CategoryOption[]> {
   return fetchJson<CategoryOption[]>("/api/categories");
+}
+
+export async function fetchMobileScenes(): Promise<MobileSceneListResponse> {
+  return fetchJson<MobileSceneListResponse>("/api/mobile-scenes");
+}
+
+export async function fetchMobileScene(sceneId: string): Promise<MobileSceneConfig> {
+  return fetchJson<MobileSceneConfig>(`/api/mobile-scenes/${encodeURIComponent(sceneId)}`);
+}
+
+export async function fetchMobileAssetManifest(recordId: string): Promise<MobileAssetManifest> {
+  return fetchJson<MobileAssetManifest>(
+    `/api/records/${encodeURIComponent(recordId)}/mobile-assets`,
+  );
 }
 
 export async function fetchDatasetEntries(): Promise<DatasetEntry[]> {

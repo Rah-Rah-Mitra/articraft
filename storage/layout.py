@@ -29,6 +29,10 @@ class StorageLayout:
         return self.data_root / "batch_specs"
 
     @property
+    def mobile_scenes_root(self) -> Path:
+        return self.data_root / "mobile_scenes"
+
+    @property
     def records_root(self) -> Path:
         return self.data_root / "records"
 
@@ -81,6 +85,9 @@ class StorageLayout:
 
     def batch_spec_path(self, batch_id: str) -> Path:
         return self.batch_specs_root / f"{batch_id}.csv"
+
+    def mobile_scene_path(self, scene_id: str) -> Path:
+        return self.mobile_scenes_root / f"{scene_id}.json"
 
     def dataset_manifest_path(self) -> Path:
         return self.manifests_root / "dataset.json"
@@ -204,6 +211,7 @@ class StorageLayout:
             self.categories_root,
             self.system_prompts_root,
             self.batch_specs_root,
+            self.mobile_scenes_root,
             self.records_root,
             self.manifests_root,
             self.trajectory_unroll_records_root,

@@ -542,6 +542,170 @@ def test_dataset_browse_resolves_payload_status_only_for_returned_rows(
     assert calls == ["rec_fast_new_001"]
 
 
+def test_mobile_scene_api_loads_static_scene_config(tmp_path: Path) -> None:
+    repo = StorageRepo(tmp_path)
+    repo.ensure_layout()
+    mobile_scenes_root = tmp_path / "data" / "mobile_scenes"
+    mobile_scenes_root.mkdir(parents=True, exist_ok=True)
+    repo.write_json(
+        mobile_scenes_root / "kitchen_table.json",
+        {
+            "schema_version": 1,
+            "scene_id": "kitchen_table",
+            "title": "Kitchen table",
+            "description": "Captured tabletop context.",
+            "meter_scale": 1.0,
+            "aholo": {
+                "source_url": "/captures/kitchen_table.splat",
+                "format": "3dgs",
+                "transform": {
+                    "position": {"x": 0.0, "y": 0.0, "z": 0.0},
+                    "yaw": 0.0,
+                    "scale": 1.0,
+                },
+            },
+            "assets": [
+                {
+                    "asset_id": "hinge_a",
+                    "record_id": "rec_hinge_001",
+                    "label": "Hinge A",
+                    "transform": {
+                        "position": {"x": 0.25, "y": 0.0, "z": -0.1},
+                        "yaw": 0.5,
+                        "scale": 1.25,
+                    },
+                },
+                {
+                    "asset_id": "latch_b",
+                    "record_id": "rec_latch_001",
+                    "label": "Latch B",
+                },
+            ],
+        },
+    )
+
+    client = TestClient(create_app(repo_root=tmp_path))
+
+    scenes_response = client.get("/api/mobile-scenes")
+    assert scenes_response.status_code == 200
+    assert scenes_response.json()["scenes"] == [
+        {
+            "scene_id": "kitchen_table",
+            "title": "Kitchen table",
+            "description": "Captured tabletop context.",
+            "asset_count": 2,
+        }
+    ]
+
+    scene_response = client.get("/api/mobile-scenes/kitchen_table")
+    assert scene_response.status_code == 200
+    scene = scene_response.json()
+    assert scene["scene_id"] == "kitchen_table"
+    assert scene["assets"][0]["asset_id"] == "hinge_a"
+    assert scene["assets"][0]["transform"]["position"]["x"] == 0.25
+    assert scene["assets"][1]["transform"]["scale"] == 1.0
+
+
+def test_mobile_asset_manifest_derives_articulation_and_optional_usdz(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    repo = StorageRepo(tmp_path)
+    repo.ensure_layout()
+    _write_record(
+        repo,
+        record_id="rec_mobile_001",
+        title="Mobile hinge",
+        prompt="create a mobile-ready hinge",
+        category_slug="hinges",
+        source_run_id="run_mobile_001",
+    )
+
+    def fake_compile(
+        script_path: Path,
+        *,
+        sdk_package: str = "sdk",
+        ignore_geom_qc: bool = False,
+        run_checks: bool = True,
+        target: str = "full",
+    ) -> SimpleNamespace:
+        assert sdk_package == "sdk"
+        assert ignore_geom_qc is False
+        assert run_checks is False
+        assert target == "visual"
+        glb_dir = script_path.parent / "assets" / "glb"
+        glb_dir.mkdir(parents=True, exist_ok=True)
+        (glb_dir / "hinge.glb").write_bytes(b"glb payload")
+        return SimpleNamespace(
+            urdf_xml=(
+                "<robot name='mobile_hinge'>"
+                "<link name='base'/>"
+                "<link name='leaf'/>"
+                "<joint name='hinge_joint' type='revolute'>"
+                "<parent link='base'/>"
+                "<child link='leaf'/>"
+                "<origin xyz='0 0 0.1' rpy='0 0 0'/>"
+                "<axis xyz='0 0 1'/>"
+                "<limit lower='-1.57' upper='1.57' effort='1' velocity='1'/>"
+                "</joint>"
+                "</robot>"
+            ),
+            warnings=[],
+        )
+
+    monkeypatch.setattr("agent.compiler.compile_urdf_report", fake_compile)
+    monkeypatch.setattr("agent.compiler.compile_urdf_report_maybe_timeout", fake_compile)
+
+    client = TestClient(create_app(repo_root=tmp_path))
+
+    response = client.get("/api/records/rec_mobile_001/mobile-assets")
+    assert response.status_code == 200
+    manifest = response.json()
+    assert manifest["record_id"] == "rec_mobile_001"
+    assert manifest["model_urdf_url"] == "/api/records/rec_mobile_001/files/model.urdf"
+    assert (
+        manifest["articulation_url"]
+        == "/api/records/rec_mobile_001/files/assets/viewer/mobile/articulation.json"
+    )
+    assert manifest["asset_glb_url"].endswith("/assets/viewer/mobile/asset.glb")
+    assert manifest["asset_usdz_url"] is None
+    assert manifest["quick_look_available"] is False
+
+    articulation_response = client.get(manifest["articulation_url"])
+    assert articulation_response.status_code == 200
+    articulation = articulation_response.json()
+    assert articulation["schema_version"] == 1
+    assert articulation["record_id"] == "rec_mobile_001"
+    assert articulation["robot_name"] == "mobile_hinge"
+    assert articulation["units"] == {"length": "meter", "angle": "radian"}
+    assert articulation["links"] == ["base", "leaf"]
+    assert articulation["joints"][0]["name"] == "hinge_joint"
+    assert articulation["joints"][0]["type"] == "revolute"
+    assert articulation["joints"][0]["axis"] == [0.0, 0.0, 1.0]
+    assert articulation["joints"][0]["limit"] == {"lower": -1.57, "upper": 1.57}
+
+    glb_response = client.get(manifest["asset_glb_url"])
+    assert glb_response.status_code == 200
+    assert glb_response.content == b"glb payload"
+
+    usdz_path = (
+        repo.layout.record_materialization_asset_viewer_dir("rec_mobile_001")
+        / "mobile"
+        / "asset.usdz"
+    )
+    usdz_path.write_bytes(b"usdz payload")
+    usdz_response = client.get("/api/records/rec_mobile_001/files/assets/viewer/mobile/asset.usdz")
+    assert usdz_response.status_code == 200
+    assert usdz_response.headers["content-type"].startswith("model/vnd.usdz+zip")
+
+    manifest_with_usdz = client.get("/api/records/rec_mobile_001/mobile-assets").json()
+    assert (
+        manifest_with_usdz["asset_usdz_url"]
+        == "/api/records/rec_mobile_001/files/assets/viewer/mobile/asset.usdz"
+    )
+    assert manifest_with_usdz["quick_look_available"] is True
+
+
 def test_dashboard_uses_records_index_rows_without_per_record_lookup(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

@@ -39,6 +39,10 @@ def test_storage_layout_paths() -> None:
     assert layout.record_asset_viewer_dir("rec_123") == Path(
         "/tmp/articraft/data/records/rec_123/assets/viewer"
     )
+    assert layout.mobile_scenes_root == Path("/tmp/articraft/data/mobile_scenes")
+    assert layout.mobile_scene_path("kitchen_table") == Path(
+        "/tmp/articraft/data/mobile_scenes/kitchen_table.json"
+    )
     assert layout.dataset_manifest_path() == Path(
         "/tmp/articraft/data/cache/manifests/dataset.json"
     )

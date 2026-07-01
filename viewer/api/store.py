@@ -55,6 +55,7 @@ from viewer.api.store_common import (
 )
 from viewer.api.store_dashboard import ViewerDashboardStore
 from viewer.api.store_materialization import ViewerMaterializationStore
+from viewer.api.store_mobile import ViewerMobileStore
 from viewer.api.store_mutations import ViewerMutationStore
 from viewer.api.store_promotion import ViewerPromotionStore
 from viewer.api.store_records import ViewerRecordsStore
@@ -133,6 +134,7 @@ class ViewerStore:
         self._run_results_cache: dict[str, tuple[int | None, dict[str, dict[str, Any]]]] = {}
         self._dashboard_records_cache: tuple[float, list[DashboardRecord]] | None = None
         self.materialization = ViewerMaterializationStore(self)
+        self.mobile = ViewerMobileStore(self)
         self.records = ViewerRecordsStore(self)
         self.dashboards = ViewerDashboardStore(self)
         self.search = ViewerSearchStore(self)

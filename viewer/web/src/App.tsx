@@ -12,6 +12,11 @@ const DashboardPage = lazyWithChunkReload(() =>
     default: module.DashboardPage,
   })),
 );
+const MobileScenePage = lazyWithChunkReload(() =>
+  import("@/components/mobile-scene/MobileScenePage").then((module) => ({
+    default: module.MobileScenePage,
+  })),
+);
 
 function AppLoadingFallback(): JSX.Element {
   return (
@@ -49,12 +54,26 @@ function ViewerApp(): JSX.Element {
   );
 }
 
+function MobileSceneApp(): JSX.Element {
+  return (
+    <Suspense fallback={<AppLoadingFallback />}>
+      <MobileScenePage />
+    </Suspense>
+  );
+}
+
 export default function App(): JSX.Element {
   const route = useRoute();
 
   return (
     <TooltipProvider>
-      {route.page === "dashboard" ? <DashboardApp /> : <ViewerApp />}
+      {route.page === "scene" ? (
+        <MobileSceneApp />
+      ) : route.page === "dashboard" ? (
+        <DashboardApp />
+      ) : (
+        <ViewerApp />
+      )}
     </TooltipProvider>
   );
 }
