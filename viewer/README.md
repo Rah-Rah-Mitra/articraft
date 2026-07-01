@@ -42,6 +42,20 @@ Built mode compiles the frontend, then serves the app through FastAPI:
 just viewer
 ```
 
+On Windows, if `just viewer` fails with `could not find the shell sh`, run the equivalent command directly from PowerShell:
+
+```powershell
+uv run --frozen articraft viewer --host 127.0.0.1 --port 8765
+```
+
+For development mode on Windows:
+
+```powershell
+uv run --frozen articraft viewer --dev --host 127.0.0.1 --port 8765
+```
+
+Alternatively, install Git Bash and make sure `sh.exe` is on `PATH` before running `just`.
+
 Open:
 
 - Desktop viewer: `http://127.0.0.1:8765/viewer`

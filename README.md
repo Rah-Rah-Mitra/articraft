@@ -72,6 +72,11 @@ Browse the objects you just generated. The local viewer API and React frontend c
 just viewer
 ```
 
+On Windows, if `just` cannot find `sh`, use the direct viewer command instead:
+```powershell
+uv run --frozen articraft viewer --host 127.0.0.1 --port 8765
+```
+
 The viewer can browse/search the dataset from `data/records_index.jsonl` before record payloads are hydrated. When you select an unhydrated record, use the "Hydrate record" action before opening source files, traces, or rendered assets.
 
 For desktop viewer, mobile `/scene`, and AR/Quick Look details, see [Viewer README](viewer/README.md).
