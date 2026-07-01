@@ -9,7 +9,7 @@ export interface JointControllerState {
   resetAll: () => void;
 }
 
-interface JointRuntime {
+export interface JointRuntime {
   spec: UrdfJoint;
   axis: THREE.Vector3;
 }
@@ -18,7 +18,20 @@ const DEFAULT_AXIS: [number, number, number] = [0, 0, 1];
 const tempQuaternion = new THREE.Quaternion();
 const tempOffset = new THREE.Vector3();
 
-function resolveJointValues(
+export function createJointRuntimeMap(urdfSpec: UrdfSpec | null): Map<string, JointRuntime> {
+  const map = new Map<string, JointRuntime>();
+  if (urdfSpec) {
+    for (const joint of urdfSpec.joints) {
+      map.set(joint.name, {
+        spec: joint,
+        axis: new THREE.Vector3(...(joint.axis ?? DEFAULT_AXIS)).normalize(),
+      });
+    }
+  }
+  return map;
+}
+
+export function resolveJointValues(
   explicitValues: Map<string, number>,
   runtimeMap: Map<string, JointRuntime>,
 ): Map<string, number> {
@@ -57,7 +70,7 @@ function resolveJointValues(
   return resolved;
 }
 
-function applyResolvedJointValues(
+export function applyResolvedJointValues(
   jointNodes: Map<string, THREE.Object3D> | null,
   runtimeMap: Map<string, JointRuntime>,
   values: Map<string, number>,
@@ -90,15 +103,7 @@ export function useJointController(
   const explicitJointValuesRef = useRef<Map<string, number>>(new Map());
 
   useEffect(() => {
-    const map = new Map<string, JointRuntime>();
-    if (urdfSpec) {
-      for (const joint of urdfSpec.joints) {
-        map.set(joint.name, {
-          spec: joint,
-          axis: new THREE.Vector3(...(joint.axis ?? DEFAULT_AXIS)).normalize(),
-        });
-      }
-    }
+    const map = createJointRuntimeMap(urdfSpec);
     jointRuntimeMap.current = map;
     explicitJointValuesRef.current = new Map();
     setJointValues(resolveJointValues(new Map(), map));

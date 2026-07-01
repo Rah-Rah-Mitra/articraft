@@ -26,6 +26,10 @@ class StorageLayout:
         return self.data_root / "system_prompts"
 
     @property
+    def mobile_scenes_root(self) -> Path:
+        return self.data_root / "mobile_scenes"
+
+    @property
     def records_root(self) -> Path:
         return self.data_root / "records"
 
@@ -69,6 +73,9 @@ class StorageLayout:
 
     def system_prompt_path(self, prompt_sha256: str) -> Path:
         return self.system_prompts_root / f"{prompt_sha256}.txt"
+
+    def mobile_scene_path(self, scene_id: str) -> Path:
+        return self.mobile_scenes_root / f"{scene_id}.json"
 
     def record_dir(self, record_id: str) -> Path:
         return self.records_root / record_id
@@ -176,6 +183,7 @@ class StorageLayout:
         for path in (
             self.categories_root,
             self.system_prompts_root,
+            self.mobile_scenes_root,
             self.records_root,
             self.manifests_root,
             self.trajectory_unroll_records_root,

@@ -18,6 +18,10 @@ def test_storage_layout_paths() -> None:
     assert layout.record_materialization_dir("rec_123") == Path(
         "/tmp/articraft/data/cache/record_materialization/rec_123"
     )
+    assert layout.mobile_scenes_root == Path("/tmp/articraft/data/mobile_scenes")
+    assert layout.mobile_scene_path("kitchen_table") == Path(
+        "/tmp/articraft/data/mobile_scenes/kitchen_table.json"
+    )
 
 
 def test_storage_layout_uses_external_data_root() -> None:
@@ -35,5 +39,6 @@ def test_ensure_base_dirs_creates_local_library_tree(tmp_path: Path) -> None:
 
     assert layout.records_root.is_dir()
     assert layout.categories_root.is_dir()
+    assert layout.mobile_scenes_root.is_dir()
     assert layout.cache_root.is_dir()
     assert not layout.records_manifest_path.exists()

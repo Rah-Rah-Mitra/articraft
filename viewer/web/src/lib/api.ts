@@ -2,6 +2,9 @@ import type {
   CostFilter,
   DeleteRecordResult,
   DeleteStagingResult,
+  MobileAssetManifest,
+  MobileSceneConfig,
+  MobileSceneListResponse,
   OpenRecordFolderResult,
   OpenStagingFolderResult,
   RatingFilter,
@@ -74,6 +77,20 @@ export async function fetchBootstrap(): Promise<ViewerBootstrap> {
 
 export async function fetchRepoStats(): Promise<RepoStats> {
   return fetchJson<RepoStats>("/api/stats");
+}
+
+export async function fetchMobileScenes(): Promise<MobileSceneListResponse> {
+  return fetchJson<MobileSceneListResponse>("/api/mobile-scenes");
+}
+
+export async function fetchMobileScene(sceneId: string): Promise<MobileSceneConfig> {
+  return fetchJson<MobileSceneConfig>(`/api/mobile-scenes/${encodeURIComponent(sceneId)}`);
+}
+
+export async function fetchMobileAssetManifest(recordId: string): Promise<MobileAssetManifest> {
+  return fetchJson<MobileAssetManifest>(
+    `/api/records/${encodeURIComponent(recordId)}/mobile-assets`,
+  );
 }
 
 export async function fetchRecordSummary(recordId: string): Promise<RecordSummary> {

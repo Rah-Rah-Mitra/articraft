@@ -1,11 +1,17 @@
 import { Suspense, type JSX } from "react";
 
 import { lazyWithChunkReload } from "@/lib/lazy";
+import { useRoute } from "@/lib/useRoute";
 import { ViewerProvider } from "@/lib/viewer-context";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppHeader } from "@/components/layout/AppHeader";
 
 const ViewerShell = lazyWithChunkReload(() => import("@/ViewerShell"));
+const MobileScenePage = lazyWithChunkReload(() =>
+  import("@/components/mobile-scene/MobileScenePage").then((module) => ({
+    default: module.MobileScenePage,
+  })),
+);
 
 function AppLoadingFallback(): JSX.Element {
   return (
@@ -15,17 +21,37 @@ function AppLoadingFallback(): JSX.Element {
   );
 }
 
+function ViewerApp(): JSX.Element {
+  return (
+    <ViewerProvider>
+      <div className="flex h-screen flex-col bg-[var(--surface-2)]">
+        <AppHeader />
+        <Suspense fallback={<AppLoadingFallback />}>
+          <ViewerShell />
+        </Suspense>
+      </div>
+    </ViewerProvider>
+  );
+}
+
+function MobileSceneApp(): JSX.Element {
+  return (
+    <Suspense fallback={<AppLoadingFallback />}>
+      <MobileScenePage />
+    </Suspense>
+  );
+}
+
 export default function App(): JSX.Element {
+  const route = useRoute();
+
   return (
     <TooltipProvider>
-      <ViewerProvider>
-        <div className="flex h-screen flex-col bg-[var(--surface-2)]">
-          <AppHeader />
-          <Suspense fallback={<AppLoadingFallback />}>
-            <ViewerShell />
-          </Suspense>
-        </div>
-      </ViewerProvider>
+      {route.page === "scene" ? (
+        <MobileSceneApp />
+      ) : (
+        <ViewerApp />
+      )}
     </TooltipProvider>
   );
 }

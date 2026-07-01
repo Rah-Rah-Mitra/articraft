@@ -43,6 +43,68 @@ export type RecordSummary = {
   has_cost: boolean;
 };
 
+export type MobileSceneVector3 = {
+  x: number;
+  y: number;
+  z: number;
+};
+
+export type MobileSceneAssetTransform = {
+  position: MobileSceneVector3;
+  yaw: number;
+  scale: number;
+};
+
+export type MobileSceneAholoConfig = {
+  source_url: string | null;
+  format: string | null;
+  transform: MobileSceneAssetTransform;
+  options: Record<string, unknown>;
+};
+
+export type MobileSceneAssetConfig = {
+  asset_id: string;
+  record_id: string;
+  label: string | null;
+  transform: MobileSceneAssetTransform;
+  joints: Record<string, number>;
+};
+
+export type MobileSceneConfig = {
+  schema_version: number;
+  scene_id: string;
+  title: string;
+  description: string;
+  meter_scale: number;
+  aholo: MobileSceneAholoConfig | null;
+  assets: MobileSceneAssetConfig[];
+};
+
+export type MobileSceneSummary = {
+  scene_id: string;
+  title: string;
+  description: string;
+  asset_count: number;
+};
+
+export type MobileSceneListResponse = {
+  scenes: MobileSceneSummary[];
+};
+
+export type MobileAssetManifest = {
+  schema_version: number;
+  record_id: string;
+  manifest_url: string;
+  model_urdf_url: string;
+  articulation_url: string;
+  asset_glb_url: string | null;
+  asset_usdz_url: string | null;
+  thumbnail_url: string | null;
+  link_glb_urls: Record<string, string>;
+  materialization_status: string | null;
+  quick_look_available: boolean;
+};
+
 export type RecordBrowseFacets = {
   models: string[];
   sdk_packages: string[];

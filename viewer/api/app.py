@@ -11,6 +11,7 @@ from viewer.api.file_resolver import ViewerFileResolver
 from viewer.api.frontend import install_frontend_routes
 from viewer.api.routes import (
     files_router,
+    mobile_router,
     records_router,
     runs_router,
     status_router,
@@ -67,6 +68,7 @@ def create_app(*, repo_root: Path | None = None, data_root: Path | None = None) 
     app.include_router(status_router)
     app.include_router(records_router)
     app.include_router(runs_router)
+    app.include_router(mobile_router)
     app.include_router(files_router)
     install_frontend_routes(app)
     return app

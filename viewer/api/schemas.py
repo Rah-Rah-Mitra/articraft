@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
+
+from storage.identifiers import validate_record_id
 
 
 class HealthResponse(BaseModel):
@@ -18,6 +20,100 @@ class DeleteStagingResponse(BaseModel):
     status: str
     run_id: str
     record_id: str
+
+
+class MobileSceneVector3(BaseModel):
+    x: float = 0.0
+    y: float = 0.0
+    z: float = 0.0
+
+
+class MobileSceneAssetTransform(BaseModel):
+    position: MobileSceneVector3 = Field(default_factory=MobileSceneVector3)
+    yaw: float = 0.0
+    scale: float = Field(default=1.0, gt=0)
+
+
+class MobileSceneAholoConfig(BaseModel):
+    source_url: str | None = None
+    format: str | None = None
+    transform: MobileSceneAssetTransform = Field(default_factory=MobileSceneAssetTransform)
+    options: dict[str, Any] = Field(default_factory=dict)
+
+
+class MobileSceneAssetConfig(BaseModel):
+    asset_id: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
+    record_id: str
+    label: str | None = None
+    transform: MobileSceneAssetTransform = Field(default_factory=MobileSceneAssetTransform)
+    joints: dict[str, float] = Field(default_factory=dict)
+
+    @field_validator("record_id")
+    @classmethod
+    def _validate_record_id(cls, value: str) -> str:
+        return validate_record_id(value)
+
+
+class MobileSceneConfigResponse(BaseModel):
+    schema_version: int = 1
+    scene_id: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
+    title: str
+    description: str = ""
+    meter_scale: float = Field(default=1.0, gt=0)
+    aholo: MobileSceneAholoConfig | None = None
+    assets: list[MobileSceneAssetConfig] = Field(default_factory=list)
+
+
+class MobileSceneSummaryResponse(BaseModel):
+    scene_id: str
+    title: str
+    description: str = ""
+    asset_count: int = 0
+
+
+class MobileSceneListResponse(BaseModel):
+    scenes: list[MobileSceneSummaryResponse] = Field(default_factory=list)
+
+
+class MobileArticulationJointLimit(BaseModel):
+    lower: float | None = None
+    upper: float | None = None
+
+
+class MobileArticulationJoint(BaseModel):
+    name: str
+    type: str
+    parent: str | None = None
+    child: str | None = None
+    origin_xyz: list[float] = Field(default_factory=lambda: [0.0, 0.0, 0.0])
+    origin_rpy: list[float] = Field(default_factory=lambda: [0.0, 0.0, 0.0])
+    axis: list[float] = Field(default_factory=lambda: [0.0, 0.0, 1.0])
+    limit: MobileArticulationJointLimit | None = None
+    neutral: float = 0.0
+
+
+class MobileArticulationResponse(BaseModel):
+    schema_version: int = 1
+    record_id: str
+    robot_name: str | None = None
+    units: dict[str, str] = Field(default_factory=lambda: {"length": "meter", "angle": "radian"})
+    links: list[str] = Field(default_factory=list)
+    joints: list[MobileArticulationJoint] = Field(default_factory=list)
+    neutral_pose: dict[str, float] = Field(default_factory=dict)
+
+
+class MobileAssetManifestResponse(BaseModel):
+    schema_version: int = 1
+    record_id: str
+    manifest_url: str
+    model_urdf_url: str
+    articulation_url: str
+    asset_glb_url: str | None = None
+    asset_usdz_url: str | None = None
+    thumbnail_url: str | None = None
+    link_glb_urls: dict[str, str] = Field(default_factory=dict)
+    materialization_status: str | None = None
+    quick_look_available: bool = False
 
 
 class OpenRecordFolderResponse(BaseModel):

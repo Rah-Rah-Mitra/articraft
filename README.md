@@ -78,6 +78,16 @@ To browse an external data folder explicitly:
 uv run articraft viewer --data-dir /Users/mzhou/articraft-data
 ```
 
+On Windows, if `just` cannot find `sh`, use the direct viewer command instead:
+
+```powershell
+uv run --frozen articraft viewer --host 127.0.0.1 --port 8765
+```
+
+The viewer browses and searches local library records from `data/records_manifest.jsonl`.
+
+For desktop viewer, mobile `/scene`, and AR/Quick Look details, see [Viewer README](viewer/README.md).
+
 ### 6. Edit an Existing Asset
 Fork an existing record when you want to modify it:
 ```bash

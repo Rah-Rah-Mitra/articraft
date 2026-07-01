@@ -17,6 +17,7 @@ from viewer.api.store_common import (
     _replace_tree_from_source,
 )
 from viewer.api.store_materialization import ViewerMaterializationStore
+from viewer.api.store_mobile import ViewerMobileStore
 from viewer.api.store_mutations import ViewerMutationStore
 from viewer.api.store_records import ViewerRecordsStore
 from viewer.api.store_runs import ViewerRunsStore
@@ -52,6 +53,7 @@ class ViewerStore:
         self._run_results_cache_guard = threading.Lock()
         self._run_results_cache: dict[str, tuple[int | None, dict[str, dict[str, Any]]]] = {}
         self.materialization = ViewerMaterializationStore(self)
+        self.mobile = ViewerMobileStore(self)
         self.records = ViewerRecordsStore(self)
         self.search = ViewerSearchStore(self)
         self.runs = ViewerRunsStore(self)
