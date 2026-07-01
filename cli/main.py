@@ -271,14 +271,15 @@ def _viewer_url(args: argparse.Namespace, *, dev_frontend: bool = False) -> str:
 
 
 def _run_viewer(args: argparse.Namespace) -> int:
-    if not which("npm"):
+    npm = which("npm")
+    if not npm:
         print("npm is required for viewer/web. Install Node.js and npm first.")
         return 1
     repo = storage_repo_from_args(args)
     rebuild_manifest(repo)
     node_modules = args.repo_root / "viewer" / "web" / "node_modules"
     if not node_modules.is_dir():
-        status = subprocess.call(["npm", "--prefix", "viewer/web", "install"], cwd=args.repo_root)
+        status = subprocess.call([npm, "--prefix", "viewer/web", "install"], cwd=args.repo_root)
         if status != 0:
             return status
     if args.dev:
@@ -303,13 +304,13 @@ def _run_viewer(args: argparse.Namespace) -> int:
         try:
             print(f"Viewer URL: {_viewer_url(args, dev_frontend=True)}")
             return subprocess.call(
-                ["npm", "--prefix", "viewer/web", "run", "dev"],
+                [npm, "--prefix", "viewer/web", "run", "dev"],
                 cwd=args.repo_root,
                 env=env,
             )
         finally:
             api.terminate()
-    status = subprocess.call(["npm", "--prefix", "viewer/web", "run", "build"], cwd=args.repo_root)
+    status = subprocess.call([npm, "--prefix", "viewer/web", "run", "build"], cwd=args.repo_root)
     if status != 0:
         return status
     print(f"Viewer URL: {_viewer_url(args)}")
